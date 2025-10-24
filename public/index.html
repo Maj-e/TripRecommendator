@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TripRecommendator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page p-4 max-w-3xl mx-auto">
+      <h1 class="text-2xl font-bold mb-4">TripRecommendator</h1>
+
+      <section aria-labelledby="input-title">
+        <h2 id="input-title" class="text-lg font-semibold mb-2">Describe your trip ideas</h2>
+        <form id="tripForm" class="mb-4">
+          <label for="inputText" class="sr-only">Trip description</label>
+          <textarea id="inputText" class="w-full p-2 border rounded" rows="4" placeholder="e.g. I want beaches and nightlife in Spain, maybe near Malaga or Lisbon"></textarea>
+          <div class="mt-2 flex gap-2">
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Find destinations</button>
+            <div id="status" class="text-sm text-gray-600 self-center" aria-live="polite"></div>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title" class="text-lg font-semibold mb-2">Results</h2>
+        <div id="results" class="bg-white rounded shadow-sm overflow-hidden"></div>
+      </section>
+
+      <section class="mt-4">
+        <div id="map" style="height:360px" aria-label="Map of suggested destinations"></div>
+      </section>
+    </main>
+
+    <!-- Tailwind Play CDN for rapid dev (keeps everything simple inside Docker) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS/JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+      // Inline client script to keep everything on one page.
+      (function () {
+        const form = document.getElementById('tripForm');
+        const textarea = document.getElementById('inputText');
+        const results = document.getElementById('results');
+        const statusEl = document.getElementById('status');
+        const mapEl = document.getElementById('map');
+        let map = null;
+        let markers = [];
+
+        function setStatus(text) { if (statusEl) statusEl.textContent = text; }
+
+        function ensureMap() {
+          if (!mapEl) return;
+          if (map) return;
+          map = L.map(mapEl).setView([20, 0], 2);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        }
+
+        function clearMarkers() { if (!map) return; markers.forEach(m => map.removeLayer(m)); markers = []; }
+
+        function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        function renderResults(items) {
+          if (!results) return;
+          results.innerHTML = '';
+          ensureMap();
+          clearMarkers();
+          if (!items || items.length === 0) {
+            results.innerHTML = '<div class="p-2">No destinations found.</div>';
+            return;
+          }
+          items.forEach(it => {
+            const el = document.createElement('div');
+            el.className = 'result-item p-2 border-b';
+            el.innerHTML = `<strong>${escapeHtml(it.name)}</strong> ${it.country ? `- ${escapeHtml(it.country)}` : ''}`;
+            el.tabIndex = 0;
+            el.addEventListener('click', () => { if (it.lat && it.lng) map.setView([it.lat, it.lng], 10); });
+            results.appendChild(el);
+            if (it.lat && it.lng) {
+              const marker = L.marker([it.lat, it.lng]).addTo(map).bindPopup(`${escapeHtml(it.name)}`);
+              markers.push(marker);
+            }
+          });
+        }
+
+        async function submitHandler(e) {
+          if (e) e.preventDefault();
+          if (!textarea) return;
+          const text = textarea.value.trim();
+          if (!text) { setStatus('Please enter some text'); return; }
+          setStatus('Searching...');
+          try {
+            const res = await fetch('/api/locations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+            if (!res.ok) { setStatus('Server error: ' + res.status); return; }
+            const body = await res.json();
+            renderResults(body.destinations || []);
+            setStatus('Done');
+          } catch (err) { setStatus('Network error'); }
+        }
+
+        if (form) form.addEventListener('submit', submitHandler);
+        window.addEventListener('load', () => { ensureMap(); });
+      })();
+    </script>
+  </body>
+</html>
