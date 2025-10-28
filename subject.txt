@@ -1,0 +1,40 @@
+ou must include a README.md file in your repository explaining briefly the
+project and how to run it.
+•Docker is mandatory for this project. You must provide a Dockerfile and a docker-
+compose.yml file to run your project.
+•Free-Text Input for Trip Location
+◦Users will enter their desired travel location or preferences in free-text format
+like (a <textarea>).
+◦The application will process the input through a Natural Language Process-
+ing (NLP) model (e.g., OpenAI API) to extract and return structured travel
+destinations.
+•AI and API Integration
+◦All frontend logic, including API requests and data processing, must be im-
+plemented in TypeScript.
+◦The app will use AI-powered tools to interpret the user’s input and suggest
+potential travel locations.
+◦These travel destinations will be shown on a custom interactive map built with
+Mapbox or Leaflet.js.
+◦The app will use a geocoding service to obtain coordinates for each destination
+and displays them with custom markers and interactive pop-ups.
+7
+Globant Piscine TripRecommendator
+•Mobile-First Design
+◦The app will be designed with a mobile-first approach, using Tailwind for rapid
+UI development and ensuring full responsiveness across devices.
+◦Responsive design principles will ensure the app adapts well to different screen
+sizes.
+•Accessibility Focus
+◦The app will have a minimum accessibility standard, focusing on ensuring that
+users with different needs can interact with the app.
+◦While strict compliance with WCAG standards isn’t mandatory, the app
+should provide a basic level of accessibility.
+◦The app will implement accessibility best practices such as semantic HTML,
+keyboard navigation, proper color contrast, and ARIA attributes to enhance
+usability for all users.
+You may want to take a look at every technologies referenced in the
+project description before starting.
+In any of the projects that require the consumption of an API you
+can leverage the use of a library to help you with it like swe or
+TanStack Query
+8

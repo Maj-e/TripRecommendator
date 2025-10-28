@@ -4,5 +4,6 @@ dist/
 public/*.js
 public/*.map
 .env
+server/server.log
 .cache
 .DS_Store
